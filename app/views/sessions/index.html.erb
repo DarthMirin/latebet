@@ -1,0 +1,21 @@
+<!-- app/views/sessions/index.html.erb -->
+<h1>Active Sessions</h1>
+<table>
+  <thead>
+    <tr>
+      <th>User</th>
+      <th>Device Info</th>
+      <th>Created At</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @sessions.each do |session| %>
+      <tr>
+        <td><%= session.user.login %></td>
+        <td><%= session.device_info %></td>
+        <td><%= session.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= link_to "Back", root_path %>

@@ -1,0 +1,27 @@
+<!-- app/views/users/logs.html.erb -->
+<h1>User Logs</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Login</th>
+      <th>OS / Browser</th>
+      <th>IP</th>
+      <th>Page</th>
+      <th>Time Spent</th>
+      <th>When</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @logs.each do |log| %>
+      <tr>
+        <td><%= log.login %></td>
+        <td><%= log.os %></td>
+        <td><%= log.ip %></td>
+        <td><%= log.page_url %></td>
+        <td><%= log.time_spent %>s</td>
+        <td><%= log.created_at.strftime("%Y-%m-%d %H:%M:%S") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= link_to "Back to Users", users_path %>

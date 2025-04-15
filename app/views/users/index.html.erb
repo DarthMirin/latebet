@@ -1,0 +1,24 @@
+<!-- app/views/users/index.html.erb -->
+<h1>Users</h1>
+<table>
+  <thead>
+    <tr>
+      <th>Login</th>
+      <th>Role</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.login %></td>
+        <td><%= user.role %></td>
+        <td>
+          <%= link_to "Edit", edit_user_path(user) %>
+          <%= link_to "Delete", user_path(user), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" } %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+<%= link_to "New User", new_user_path %>

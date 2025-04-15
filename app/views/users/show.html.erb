@@ -1,0 +1,8 @@
+<!-- app/views/users/show.html.erb -->
+<h1>User: <%= @user.login %></h1>
+<p><strong>Email:</strong> <%= @user.email %></p>
+<p><strong>Role:</strong> <%= @user.role %></p>
+<p><strong>Subscription End Date:</strong> <%= @user.subscription_end_date %></p>
+<p><strong>Max Sessions:</strong> <%= @user.max_sessions %></p>
+<%= link_to "Edit", edit_user_path(@user) %>
+<%= link_to "Back", users_path %>
