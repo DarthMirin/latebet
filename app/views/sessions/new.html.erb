@@ -1,20 +1,22 @@
-<!-- app/views/sessions/new.html.erb -->
-<h1>Log In</h1>
+<div class="d-flex justify-content-center align-items-center" style="background: #ffffff; height: calc(100vh - 80px); margin-top: 40px;">
+  <main class="form-signin text-center bg-light p-5 rounded-3 shadow-lg" style="max-width: 360px;">
+    <%= form_with url: new_session_path, method: :post do |form| %>
+      <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
 
-<%= form_with url: sessions_path, local: true do |form| %>
-  <div>
-    <%= form.label :login %>
-    <%= form.text_field :login %>
-  </div>
-  <div>
-    <%= form.label :password %>
-    <%= form.password_field :password %>
-  </div>
-  <div>
-    <%= form.submit "Log In" %>
-  </div>
-<% end %>
+      <!-- Поле ввода логина -->
+      <div class="form-floating mb-3">
+        <%= form.text_field :login, class: "form-control", id: "floatingLogin", placeholder: "Login" %>
+        <%= form.label :login, "Login", for: "floatingLogin" %>
+      </div>
 
-<% if flash[:alert] %>
-  <p style="color: red;"><%= flash[:alert] %></p>
-<% end %>
+      <!-- Поле ввода пароля -->
+      <div class="form-floating mb-3">
+        <%= form.password_field :password, class: "form-control", id: "floatingPassword", placeholder: "Password" %>
+        <%= form.label :password, "Password", for: "floatingPassword" %>
+      </div>
+
+      <!-- Кнопка входа -->
+      <%= form.submit "Sign in", class: "w-100 btn btn-lg btn-primary" %>
+    <% end %>
+  </main>
+</div>

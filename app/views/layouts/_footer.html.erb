@@ -1,5 +1,14 @@
-<!-- app/views/layouts/_footer.html.erb -->
-<footer>
-  <p>&copy; <%= Time.now.year %> LateBet. All rights reserved.</p>
-  <p>Contact: <a href="mailto:support@latebet.live">support@latebet.live</a></p>
+<footer class="d-flex justify-content-between align-items-center py-3 px-4" style="background: linear-gradient(90deg, #001f3f, #004c33); color: white; border-top-left-radius: 10px; border-top-right-radius: 10px;">
+  <!-- Левая сторона: Авторские права -->
+  <div>
+    <p class="mb-0">&copy; <%= Time.now.year %> LateBet. All rights reserved.</p>
+  </div>
+
+  <!-- Правая сторона: Контакт -->
+  <div>
+    <p class="mb-0">
+      Contact: 
+      <a href="mailto:support@latebet.live" class="text-white text-decoration-none" style="font-weight: bold;">support@latebet.live</a>
+    </p>
+  </div>
 </footer>

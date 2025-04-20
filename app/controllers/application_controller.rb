@@ -1,4 +1,3 @@
-# app/controllers/application_controller.rb
 class ApplicationController < ActionController::Base
   before_action :ensure_active_session
   before_action :log_page_visit, if: :logged_in?
@@ -9,10 +8,14 @@ class ApplicationController < ActionController::Base
 
   def current_user
     @current_user ||= current_user_session&.user
+  rescue StandardError => e
+    Rails.logger.error "Error loading user: #{e.message}"
+    nil
   end
 
   def current_user_session
     return unless session[:session_token]
+    Rails.logger.debug "Looking for session with token: #{session[:session_token]}"
     @current_user_session ||= UserSession.find_by(session_token: session[:session_token])
   end
 
@@ -41,53 +44,42 @@ class ApplicationController < ActionController::Base
 
   def log_page_visit
     return unless request.get? && !request.xhr?
-    return if current_user&.id == 1 # Пропускаем для id = 1
+    return if current_user&.main_admin?
 
-    # Обновляем время предыдущего лога
     if session[:current_log_id]
       previous_log = UserLog.find_by(id: session[:current_log_id])
-      if previous_log
-        previous_log.update!(
-          time_spent: (Time.now - previous_log.created_at).to_i
-        )
-      end
+      previous_log&.update(time_spent: (Time.now - previous_log.created_at).to_i)
     end
 
-    # Создаем новый лог
     user_agent = request.user_agent&.downcase || "unknown"
-    Rails.logger.debug "User-Agent: #{user_agent}"
-
     os = case user_agent
-         when /windows/ then "Windows"
-         when /macintosh|mac os x/ then "MacOS"
-         when /linux/ then "Linux"
-         when /android/ then "Android"
-         when /iphone|ipad/ then "iOS"
-         else "Unknown"
-         end
-
+    when /windows/ then "Windows"
+    when /macintosh|mac os x/ then "MacOS"
+    when /linux/ then "Linux"
+    when /android/ then "Android"
+    when /iphone|ipad/ then "iOS"
+    else "Unknown"
+    end
     browser = case user_agent
-              when /chrome/ then "Chrome"
-              when /firefox/ then "Firefox"
-              when /edg/ then "Edge"
-              when /opera/ then "Opera"
-              when /safari/ then "Safari" unless user_agent.include?("chrome")
-              else "Unknown"
-              end
-
-    Rails.logger.debug "OS: #{os}, Browser: #{browser}"
-
+    when /chrome/ then "Chrome"
+    when /firefox/ then "Firefox"
+    when /edg/ then "Edge"
+    when /opera/ then "Opera"
+    when /safari/ then "Safari" unless user_agent.include?("chrome")
+    else "Unknown"
+    end
     os_browser = "#{os} / #{browser}"
 
-    log = current_user.user_logs.create!(
-      login: current_user.login,
-      os: os_browser,
-      ip: request.remote_ip,
-      page_url: request.path
-    )
-
-    Rails.logger.debug "Logged os_browser: #{os_browser}"
-
-    session[:current_log_id] = log.id
+    begin
+      log = current_user.user_logs.create!(
+        login: current_user.login,
+        os: os_browser,
+        ip: request.remote_ip,
+        page_url: request.path
+      )
+      session[:current_log_id] = log.id
+    rescue StandardError => e
+      Rails.logger.error "Ошибка при создании лога: #{e.message}"
+    end
   end
 end

@@ -1,0 +1,49 @@
+<% if current_user&.admin? %>
+  <div class="mb-3 d-flex justify-content-start">
+    <%= link_to "Create Event", new_event_path, class: "btn btn-primary me-2" %>
+    <%= link_to "User List", users_path, class: "btn btn-info me-2" %>
+    <%= link_to "User Logs", logs_users_path, class: "btn btn-secondary" %>
+  </div>
+<% end %>
+<h1 class="text-center mb-5">Sports Broadcasts</h1>
+<% if @events.any? %>
+  <div class="list-group">
+    <% @events.each do |event| %>
+      <div class="list-group-item bg-light rounded shadow-sm mb-3 p-4">
+        <div class="event-content mb-5"> <!-- Увеличен отступ снизу для кнопки -->
+          <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center mb-3">
+            <div class="text-primary me-2" style="font-size: 1.25rem; font-weight: 500;"><%= event.sport_type %></div>
+            <div style="font-size: 2rem;"><%= event.teams_or_athletes %></div>
+          </div>
+          <p class="mb-2">
+            <strong>Date:</strong> 
+            <% if event.event_date.today? %>
+              <span class="text-danger fw-bold" style="font-size: 1.25rem;">Today</span>
+            <% else %>
+              <span style="font-size: 1.25rem;"><%= event.event_date.strftime("%d.%m.%Y") %></span>
+            <% end %>
+          </p>
+          <p class="mb-2">
+            <strong>Time:</strong> 
+            <% if event.event_date.today? %>
+              <span class="fw-bold" style="font-size: 1.25rem;"><%= event.event_time.strftime("%H:%M") %></span>
+            <% else %>
+              <span style="font-size: 1rem;"><%= event.event_time.strftime("%H:%M") %></span>
+            <% end %>
+            (<%= event.time_zone %>)
+          </p>
+          <p class="mb-0">
+            <strong>Location:</strong> 
+            <span class="d-inline-block"><%= event.city %>,</span>
+            <span class="d-inline-block"><%= event.country %></span>
+          </p>
+        </div>
+        <div class="d-flex justify-content-end">
+          <%= link_to "Listen", event_path(event), class: "btn btn-success px-4 py-2" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% else %>
+  <p class="text-center text-secondary fs-4">No upcoming events.</p>
+<% end %>

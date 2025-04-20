@@ -1,57 +1,38 @@
-<!-- app/views/users/_form.html.erb -->
-<%= form_with model: user do |form| %>
-  <% if user.errors.any? %>
-    <div>
-      <h2><%= pluralize(user.errors.count, "error") %> prohibited this user from being saved:</h2>
-      <ul>
-        <% user.errors.each do |error| %>
-          <li><%= error.full_message %></li>
-        <% end %>
-      </ul>
-    </div>
-  <% end %>
-
-  <div>
-    <%= form.label :login %>
-    <%= form.text_field :login %>
+<% if @user.errors.any? %>
+  <div id="error_explanation" class="alert alert-danger">
+    <h2><%= pluralize(@user.errors.count, "error") %> prohibited this user from being saved:</h2>
+    <ul>
+      <% @user.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
   </div>
+<% end %>
 
-  <div>
-    <%= form.label :password %>
-    <%= form.password_field :password %>
-  </div>
+<%= form_with(model: @user, local: true, data: { turbo: true }) do |form| %>
+  <%= form.label :login %>
+  <%= form.text_field :login, class: "form-control" %>
 
-  <div>
-    <%= form.label :password_confirmation %>
-    <%= form.password_field :password_confirmation %>
-  </div>
+  <%= form.label :password %>
+  <%= form.password_field :password, class: "form-control" %>
 
-  <div>
-    <%= form.label :nickname %>
-    <%= form.text_field :nickname %>
-  </div>
+  <%= form.label :password_confirmation, "Password Confirmation" %>
+  <%= form.password_field :password_confirmation, class: "form-control" %>
 
-  <div>
-    <%= form.label :email %>
-    <%= form.email_field :email %>
-  </div>
+  <%= form.label :nickname %>
+  <%= form.text_field :nickname, class: "form-control" %>
 
-  <div>
-    <%= form.label :role %>
-    <%= form.select :role, %w[admin user] %>
-  </div>
+  <%= form.label :email %>
+  <%= form.email_field :email, class: "form-control" %>
 
-  <div>
-    <%= form.label :subscription_end_date %>
-    <%= form.date_field :subscription_end_date %>
-  </div>
+  <%= form.label :role %>
+  <%= form.select :role, %w[user admin], {}, class: "form-control" %>
 
-  <div>
-    <%= form.label :max_sessions %>
-    <%= form.number_field :max_sessions %>
-  </div>
+  <%= form.label :subscription_end_date %>
+  <%= form.date_field :subscription_end_date, class: "form-control" %>
 
-  <div>
-    <%= form.submit %>
-  </div>
+  <%= form.label :max_sessions %>
+  <%= form.number_field :max_sessions, class: "form-control" %>
+
+  <%= form.submit "Save User", class: "btn btn-primary" %>
 <% end %>

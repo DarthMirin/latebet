@@ -10,9 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_12_171114) do
+ActiveRecord::Schema[8.0].define(version: 2025_04_15_183349) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "events", force: :cascade do |t|
+    t.string "country"
+    t.string "city"
+    t.string "sport_type"
+    t.string "teams_or_athletes"
+    t.date "event_date"
+    t.time "event_time"
+    t.string "time_zone"
+    t.text "description"
+    t.bigint "narrator_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["narrator_id"], name: "index_events_on_narrator_id"
+  end
+
+  create_table "narrators", force: :cascade do |t|
+    t.string "name"
+    t.string "discord_channel_id"
+    t.string "discord_bot_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.integer "websocket_port"
+  end
 
   create_table "user_logs", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -50,6 +74,7 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_12_171114) do
     t.index ["login"], name: "index_users_on_login", unique: true
   end
 
+  add_foreign_key "events", "narrators"
   add_foreign_key "user_logs", "users"
   add_foreign_key "user_sessions", "users"
 end
