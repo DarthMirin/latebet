@@ -44,10 +44,4 @@ class NarratorsController < ApplicationController
   def narrator_params
     params.require(:narrator).permit(:name, :discord_channel_id, :discord_bot_token, :websocket_port)
   end
-
-  def require_admin
-    unless current_user&.admin?
-      redirect_to root_path, alert: "You are not authorized."
-    end
-  end
 end

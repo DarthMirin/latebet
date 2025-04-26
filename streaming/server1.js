@@ -16,11 +16,11 @@ if (!DISCORD_TOKEN) {
   process.exit(1);
 }
 if (!CHANNEL_ID) {
-  console.error('Ошибка: SERVER1_CHANNEL_ID не указан в .env файле');
+  console.error('Ошибка: SERVER2_CHANNEL_ID не указан в .env файле');
   process.exit(1);
 }
-console.log('SERVER1_BOT_TOKEN:', DISCORD_TOKEN ? 'Загружен' : 'Не загружен');
-console.log('SERVER1_CHANNEL_ID:', CHANNEL_ID);
+console.log('SERVER2_BOT_TOKEN:', DISCORD_TOKEN ? 'Загружен' : 'Не загружен');
+console.log('SERVER2_CHANNEL_ID:', CHANNEL_ID);
 
 // HTTPS server options
 const options = {
@@ -35,10 +35,10 @@ const wsClients = new Set();
 
 wss.on('connection', (ws) => {
   wsClients.add(ws);
-  console.log(`Новый слушатель на event1. Всего: ${wsClients.size}`);
+  console.log(`Новый слушатель на event. Всего: ${wsClients.size}`);
   ws.on('close', () => {
     wsClients.delete(ws);
-    console.log(`Слушатель отключился от event1. Всего: ${wsClients.size}`);
+    console.log(`Слушатель отключился от event. Всего: ${wsClients.size}`);
   });
   ws.on('error', (error) => {
     console.error('WebSocket ошибка:', error.message);
@@ -46,7 +46,7 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server1 запущен на порту ${PORT}`);
+  console.log(`Server3 запущен на порту ${PORT}`);
 });
 
 // Initialize Discord client
@@ -82,7 +82,7 @@ function mixPcmBuffers(buffers) {
 }
 
 client.on('ready', async () => {
-  console.log(`Бот ${client.user.tag} онлайн на event1!`);
+  console.log(`Бот ${client.user.tag} онлайн на event!`);
   const channel = client.channels.cache.get(CHANNEL_ID);
 
   if (!channel) {

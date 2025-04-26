@@ -26,10 +26,10 @@
   <%= form.email_field :email, class: "form-control" %>
 
   <%= form.label :role %>
-  <%= form.select :role, %w[user admin], {}, class: "form-control" %>
+  <%= form.select :role, %w[user admin main_admin], {}, class: "form-control" %>
 
   <%= form.label :subscription_end_date %>
-  <%= form.date_field :subscription_end_date, class: "form-control" %>
+  <%= form.datetime_field :subscription_end_date, class: "form-control" %>
 
   <%= form.label :max_sessions %>
   <%= form.number_field :max_sessions, class: "form-control" %>

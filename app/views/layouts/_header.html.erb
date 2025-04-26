@@ -1,32 +1,43 @@
-<header class="d-flex justify-content-between align-items-center py-3" style="background: linear-gradient(90deg, #001f3f, #004385, #004c33); border-bottom-left-radius: 10px; border-bottom-right-radius: 10px; height: 60px;">
-  <!-- Левая сторона: Latebet -->
-  <div class="ms-3">
-    <% if logged_in? %>
-      <%= link_to "Latebet", events_path, class: "text-white text-decoration-none h3" %>
-    <% else %>
-      <%= link_to "Latebet", root_path, class: "text-white text-decoration-none h3" %>
-    <% end %>
-  </div>
-
-  <!-- Правая сторона: Subscription status and Log in / Log out -->
-  <div class="me-3 d-flex align-items-center">
-    <% if logged_in? %>
-      <!-- Subscription status -->
-      <div class="text-white me-3" style="font-size: 14px;">
-        <% if current_user.subscription_end_date.present? %>
-          Subscription: <%= (current_user.subscription_end_date - Date.today).to_i %> days
-        <% else %>
-          Subscription: None
-        <% end %>
+<header>
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">LateBet</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <% if current_user %>
+            <li class="nav-item">
+              <%= link_to "Events", events_path, class: "nav-link" %>
+            </li>
+            <% if current_user.admin? || current_user.main_admin? %>
+              <li class="nav-item">
+                <%= link_to "Users", users_path, class: "nav-link" %>
+              </li>
+              <li class="nav-item">
+                <%= link_to "Narrators", narrators_path, class: "nav-link" %>
+              </li>
+            <% end %>
+          <% end %>
+        </ul>
+        <ul class="navbar-nav ms-auto">
+          <% if current_user %>
+            <li class="nav-item">
+              <span class="nav-link">
+                Subscription: <%= current_user.remaining_subscription_time[:hours] %>h <%= current_user.remaining_subscription_time[:minutes] %>m
+              </span>
+            </li>
+            <li class="nav-item">
+              <%= link_to "Logout", session_path, method: :delete, class: "nav-link btn btn-outline-danger" %>
+            </li>
+          <% else %>
+            <li class="nav-item">
+              <%= link_to "Login", new_session_path, class: "nav-link btn btn-outline-primary" %>
+            </li>
+          <% end %>
+        </ul>
       </div>
-    <% end %>
-
-    <% unless current_page?(new_session_path) %>
-      <% if logged_in? %>
-        <%= button_to "Log out", session_path, method: :delete, class: "btn", style: "background: rgba(255, 255, 255, 0.25); color: white; font-weight: bold; padding: 8px 16px; font-size: 14px; border-radius: 25px; border: none; transition: transform 0.3s ease, box-shadow 0.3s ease; max-width: 120px;", data: { turbo_confirm: 'Are you sure you want to log out?' } %>
-      <% else %>
-        <%= link_to "Log in", new_session_path, class: "btn", style: "background: rgba(255, 255, 255, 0.25); color: white; font-weight: bold; padding: 8px 16px; font-size: 14px; border-radius: 25px; border: none; transition: transform 0.3s ease, box-shadow 0.3s ease; max-width: 120px;" %>
-      <% end %>
-    <% end %>
-  </div>
+    </div>
+  </nav>
 </header>

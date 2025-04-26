@@ -1,4 +1,56 @@
-<!-- app/views/users/edit.html.erb -->
-<h1>Edit User</h1>
-<%= render "form", user: @user %>
-<%= link_to "Back", users_path %>
+<h1>Редактировать пользователя</h1>
+
+<%= form_with model: @user, local: true do |form| %>
+  <div>
+    <%= form.label :nickname %>
+    <%= form.text_field :nickname %>
+  </div>
+  <div>
+    <%= form.label :login %>
+    <%= form.text_field :login %>
+  </div>
+  <div>
+    <%= form.label :email %>
+    <%= form.email_field :email %>
+  </div>
+  <div>
+    <%= form.label :role %>
+    <%= form.select :role, ['user', 'admin', 'main_admin'] %>
+  </div>
+  <div>
+    <%= form.label :max_sessions %>
+    <%= form.number_field :max_sessions %>
+  </div>
+  <div>
+    <%= form.label :password %>
+    <%= form.password_field :password %>
+  </div>
+  <div>
+    <%= form.label :password_confirmation %>
+    <%= form.password_field :password_confirmation %>
+  </div>
+  <div>
+    <%= form.label :subscription_end_date %>
+    <%= form.datetime_field :subscription_end_date %>
+  </div>
+  <div>
+    <%= form.submit "Обновить" %>
+  </div>
+<% end %>
+
+<h2>Выдать подписку на событие</h2>
+<%= form_with url: grant_event_subscription_user_path(@user), local: true do |form| %>
+  <div>
+    <%= form.label :event_id, "Событие" %>
+    <%= form.collection_select :event_id, Event.all, :id, :teams_or_athletes %>
+  </div>
+  <div>
+    <%= form.label :hours, "Длительность (в часах)" %>
+    <%= form.number_field :hours, min: 1 %>
+  </div>
+  <div>
+    <%= form.submit "Выдать подписку" %>
+  </div>
+<% end %>
+
+<%= link_to "Назад", users_path %>

@@ -13,14 +13,14 @@
     <!-- Кнопка воспроизведения -->
     <button id="playPause" class="btn btn-success px-4 py-2">Play</button>
 
-    <% if current_user&.admin? %>
+    <% if current_user&.admin? || current_user&.main_admin? %>
       <!-- Статус -->
       <div id="status" class="text-secondary">Слушателей: 0 | Время: 00:00</div>
     <% end %>
   </div>
 
   <!-- Действия для администратора -->
-  <% if current_user&.admin? %>
+  <% if current_user&.admin? || current_user&.main_admin? %>
     <div class="d-flex justify-content-end mt-4">
       <%= link_to "Редактировать", edit_event_path(@event), class: "btn btn-warning me-2" %>
       <%= link_to "Удалить", event_path(@event), data: { turbo_method: :delete, turbo_confirm: "Вы уверены?" }, class: "btn btn-danger" %>
@@ -40,74 +40,87 @@
 
   // WebSocket логика
   const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  const wsUrl = protocol + '//<%= request.host %>:<%= @event.narrator.websocket_port %>';
+  const wsUrl = protocol + '//<%= request.host %>:<%= @event.narrator.websocket_port %>?token=<%= current_user&.session_token || 'guest' %>';
   const ws = new WebSocket(wsUrl);
   ws.binaryType = 'arraybuffer';
 
   ws.onopen = () => console.log('WebSocket подключён');
   ws.onerror = (err) => console.error('WebSocket ошибка:', err);
-  ws.onclose = () => console.log('WebSocket закрыт');
+  ws.onclose = () => {
+    console.log('WebSocket закрыт');
+    if (isPlaying) playPauseBtn.click(); // Остановить воспроизведение
+  };
 
   ws.onmessage = (event) => {
     if (typeof event.data === 'string') {
+      console.log('Получены данные статуса:', event.data);
       try {
         const data = JSON.parse(event.data);
-
-      <% if current_user&.admin? %>
-        const minutes = Math.floor(data.uptime / 60).toString().padStart(2, '0');
-        const seconds = (data.uptime % 60).toString().padStart(2, '0');
-        status.textContent = `Слушателей: ${data.listeners} | Время: ${minutes}:${seconds}`;
-      <% end %>
-
+        <% if current_user&.admin? || current_user&.main_admin? %>
+          const minutes = Math.floor(data.uptime / 60).toString().padStart(2, '0');
+          const seconds = (data.uptime % 60).toString().padStart(2, '0');
+          status.textContent = `Слушателей: ${data.listeners} | Время: ${minutes}:${seconds}`;
+        <% end %>
       } catch (e) {
         console.error('Ошибка парсинга данных:', e);
       }
-    } else if (isPlaying && audioContext) {
-      audioQueue.push(event.data);
+    } else {
+      console.log('Получены аудио данные:', event.data.byteLength, 'байт');
+      if (isPlaying && audioContext) audioQueue.push(event.data);
     }
   };
 
   function processAudioQueue() {
-    if (!audioContext) return;
+    if (!audioContext || audioQueue.length < 2) return; // Ждать минимум 2 пакета
     if (nextTime < audioContext.currentTime) nextTime = audioContext.currentTime;
     while (audioQueue.length > 0) {
       const data = audioQueue.shift();
-      const pcmData = new Int16Array(data);
-      const frameCount = pcmData.length / 2;
-      const leftChannel = new Float32Array(frameCount);
-      const rightChannel = new Float32Array(frameCount);
-      for (let i = 0; i < frameCount; i++) {
-        leftChannel[i] = pcmData[i * 2] / 32768;
-        rightChannel[i] = pcmData[i * 2 + 1] / 32768;
+      try {
+        const pcmData = new Int16Array(data);
+        const frameCount = pcmData.length / 2;
+        const leftChannel = new Float32Array(frameCount);
+        const rightChannel = new Float32Array(frameCount);
+        for (let i = 0; i < frameCount; i++) {
+          leftChannel[i] = pcmData[i * 2] / 32768;
+          rightChannel[i] = pcmData[i * 2 + 1] / 32768;
+        }
+        const buffer = audioContext.createBuffer(2, frameCount, 48000);
+        buffer.copyToChannel(leftChannel, 0);
+        buffer.copyToChannel(rightChannel, 1);
+        const source = audioContext.createBufferSource();
+        source.buffer = buffer;
+        source.connect(audioContext.destination);
+        source.start(nextTime);
+        nextTime += buffer.duration;
+      } catch (e) {
+        console.error('Ошибка обработки аудио:', e);
       }
-      const buffer = audioContext.createBuffer(2, frameCount, 48000);
-      buffer.copyToChannel(leftChannel, 0);
-      buffer.copyToChannel(rightChannel, 1);
-      const source = audioContext.createBufferSource();
-      source.buffer = buffer;
-      source.connect(audioContext.destination);
-      source.start(nextTime);
-      nextTime += buffer.duration;
     }
   }
 
   setInterval(() => {
     if (isPlaying && audioContext) processAudioQueue();
-  }, 50);
+  }, 100);
 
   playPauseBtn.addEventListener('click', async () => {
-    if (!isPlaying) {
-      audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioContext.state === 'suspended') await audioContext.resume();
-      playPauseBtn.textContent = 'Pause';
-      isPlaying = true;
-    } else {
-      await audioContext.close();
-      audioContext = null;
+    try {
+      if (!isPlaying) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
+        if (audioContext.state === 'suspended') await audioContext.resume();
+        playPauseBtn.textContent = 'Pause';
+        isPlaying = true;
+      } else {
+        await audioContext.close();
+        audioContext = null;
+        playPauseBtn.textContent = 'Play';
+        isPlaying = false;
+        audioQueue = [];
+        nextTime = 0;
+      }
+    } catch (e) {
+      console.error('Ошибка AudioContext:', e);
       playPauseBtn.textContent = 'Play';
       isPlaying = false;
-      audioQueue = [];
-      nextTime = 0;
     }
   });
 <% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_04_15_183349) do
+ActiveRecord::Schema[8.0].define(version: 2025_04_26_041450) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -39,14 +39,15 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_15_183349) do
   end
 
   create_table "user_logs", force: :cascade do |t|
-    t.bigint "user_id", null: false
-    t.string "login", null: false
+    t.bigint "user_id"
     t.string "os"
     t.string "ip"
     t.string "page_url", null: false
     t.integer "time_spent", default: 0
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "session_token"
+    t.index ["session_token"], name: "index_user_logs_on_session_token"
     t.index ["user_id"], name: "index_user_logs_on_user_id"
   end
 
@@ -66,15 +67,16 @@ ActiveRecord::Schema[8.0].define(version: 2025_04_15_183349) do
     t.string "nickname"
     t.string "email"
     t.string "role", default: "user", null: false
-    t.date "subscription_end_date"
+    t.datetime "subscription_end_date"
     t.integer "max_sessions", default: 1
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["email"], name: "index_users_on_email", unique: true
-    t.index ["login"], name: "index_users_on_login", unique: true
+    t.bigint "event_id"
+    t.index ["event_id"], name: "index_users_on_event_id"
   end
 
   add_foreign_key "events", "narrators"
   add_foreign_key "user_logs", "users"
   add_foreign_key "user_sessions", "users"
+  add_foreign_key "users", "events"
 end

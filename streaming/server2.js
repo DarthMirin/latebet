@@ -35,10 +35,10 @@ const wsClients = new Set();
 
 wss.on('connection', (ws) => {
   wsClients.add(ws);
-  console.log(`Новый слушатель на event2. Всего: ${wsClients.size}`);
+  console.log(`Новый слушатель на event. Всего: ${wsClients.size}`);
   ws.on('close', () => {
     wsClients.delete(ws);
-    console.log(`Слушатель отключился от event2. Всего: ${wsClients.size}`);
+    console.log(`Слушатель отключился от event. Всего: ${wsClients.size}`);
   });
   ws.on('error', (error) => {
     console.error('WebSocket ошибка:', error.message);
@@ -46,7 +46,7 @@ wss.on('connection', (ws) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Server2 запущен на порту ${PORT}`);
+  console.log(`Server3 запущен на порту ${PORT}`);
 });
 
 // Initialize Discord client
@@ -82,7 +82,7 @@ function mixPcmBuffers(buffers) {
 }
 
 client.on('ready', async () => {
-  console.log(`Бот ${client.user.tag} онлайн на event2!`);
+  console.log(`Бот ${client.user.tag} онлайн на event!`);
   const channel = client.channels.cache.get(CHANNEL_ID);
 
   if (!channel) {

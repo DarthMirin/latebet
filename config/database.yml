@@ -5,6 +5,7 @@ default: &default
   username: railsuser
   password: securepassword
   host: localhost
+  timeout: 5000
 
 development:
   <<: *default

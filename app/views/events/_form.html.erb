@@ -42,9 +42,19 @@
 
   <!-- Время события -->
   <div class="form-floating mb-3">
-    <%= form.time_field :event_time, class: "form-control", id: "floatingEventTime", placeholder: "Event Time" %>
-    <%= form.label :event_time, "Event Time", for: "floatingEventTime" %>
+    <%= form.text_field :event_time, class: "form-control", id: "floatingEventTime", placeholder: "Event Time", inputmode: "numeric" %>
+    <%= form.label :event_time, "Event Time (HH:MM)", for: "floatingEventTime" %>
   </div>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const timeInput = document.getElementById("floatingEventTime");
+      timeInput.addEventListener("input", (e) => {
+        e.target.value = e.target.value
+          .replace(/[^0-9:]/g, '') // Убираем всё, кроме цифр и двоеточия
+          .replace(/(\d{2})(\d)/, '$1:$2'); // Автоматически добавляем двоеточие
+      });
+    });
+  </script>
 
   <!-- Часовой пояс -->
   <div class="form-floating mb-3">

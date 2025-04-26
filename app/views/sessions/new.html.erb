@@ -1,22 +1,23 @@
-<div class="d-flex justify-content-center align-items-center" style="background: #ffffff; height: calc(100vh - 80px); margin-top: 40px;">
-  <main class="form-signin text-center bg-light p-5 rounded-3 shadow-lg" style="max-width: 360px;">
-    <%= form_with url: new_session_path, method: :post do |form| %>
-      <h1 class="h3 mb-3 fw-normal">Please sign in</h1>
-
-      <!-- Поле ввода логина -->
-      <div class="form-floating mb-3">
-        <%= form.text_field :login, class: "form-control", id: "floatingLogin", placeholder: "Login" %>
-        <%= form.label :login, "Login", for: "floatingLogin" %>
+<div class="container py-5">
+  <h1 class="mb-4 text-center text-dark">Login</h1>
+  <%= form_with model: @user_session, url: session_path, local: true, class: "col-md-6 mx-auto" do |form| %>
+    <% if form.object.errors.any? %>
+      <div class="alert alert-danger">
+        <% form.object.errors.full_messages.each do |message| %>
+          <p><%= message %></p>
+        <% end %>
       </div>
-
-      <!-- Поле ввода пароля -->
-      <div class="form-floating mb-3">
-        <%= form.password_field :password, class: "form-control", id: "floatingPassword", placeholder: "Password" %>
-        <%= form.label :password, "Password", for: "floatingPassword" %>
-      </div>
-
-      <!-- Кнопка входа -->
-      <%= form.submit "Sign in", class: "w-100 btn btn-lg btn-primary" %>
     <% end %>
-  </main>
+    <div class="mb-3">
+      <%= form.label :login, class: "form-label" %>
+      <%= form.text_field :login, class: "form-control", required: true %>
+    </div>
+    <div class="mb-3">
+      <%= form.label :password, class: "form-label" %>
+      <%= form.password_field :password, class: "form-control", required: true %>
+    </div>
+    <div class="text-center">
+      <%= form.submit "Log in", class: "btn btn-primary" %>
+    </div>
+  <% end %>
 </div>

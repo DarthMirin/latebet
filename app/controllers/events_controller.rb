@@ -1,9 +1,15 @@
 class EventsController < ApplicationController
-  before_action :require_admin, except: [ :index, :show ]
+  before_action :require_login, except: [ :index ]
+  before_action :require_active_subscription, except: [ :index ]
+  before_action :require_admin, only: [ :new, :create, :edit, :update, :destroy ]
   before_action :set_event, only: [ :show, :edit, :update, :destroy ]
+  before_action :restrict_event_access, only: [ :show ]
 
   def index
-    @events = Event.all.order(event_date: :asc, event_time: :asc)
+    @active_only = params[:active_only] == "1"
+    @events = Event.includes(:narrator)
+    @events = @events.active if @active_only
+    @events = @events.order(event_date: :asc)
   end
 
   def show
@@ -16,7 +22,7 @@ class EventsController < ApplicationController
   def create
     @event = Event.new(event_params)
     if @event.save
-      redirect_to event_path(@event), notice: "Событие успешно создано."
+      redirect_to events_path, notice: "Event created successfully."
     else
       render :new, status: :unprocessable_entity
     end
@@ -27,7 +33,7 @@ class EventsController < ApplicationController
 
   def update
     if @event.update(event_params)
-      redirect_to events_path, notice: "Событие обновлено."
+      redirect_to events_path, notice: "Event updated successfully."
     else
       render :edit, status: :unprocessable_entity
     end
@@ -35,7 +41,7 @@ class EventsController < ApplicationController
 
   def destroy
     @event.destroy
-    redirect_to events_path, notice: "Событие удалено."
+    redirect_to events_path, notice: "Event deleted successfully."
   end
 
   private
@@ -45,12 +51,12 @@ class EventsController < ApplicationController
   end
 
   def event_params
-    params.require(:event).permit(:country, :city, :sport_type, :teams_or_athletes, :event_date, :event_time, :time_zone, :description, :narrator_id)
+    params.require(:event).permit(:teams_or_athletes, :country, :city, :sport_type, :event_date, :event_time, :time_zone, :description, :narrator_id)
   end
 
-  def require_admin
-    unless current_user&.admin?
-      redirect_to root_path, alert: "Доступ запрещен."
+  def restrict_event_access
+    unless current_user&.admin? || current_user&.main_admin? || (current_user&.active_subscription? && (current_user.event_id.nil? || current_user.event_id == @event.id))
+      redirect_to root_path, alert: "You don't have access to this event."
     end
   end
 end

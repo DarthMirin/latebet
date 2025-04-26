@@ -1,18 +1,19 @@
 class CreateEvents < ActiveRecord::Migration[8.0]
   def change
     create_table :events do |t|
-      t.string :country
-      t.string :city
-      t.string :sport_type
-      t.string :teams_or_athletes
-      t.date :event_date
-      t.time :event_time
-      t.string :time_zone
+      t.string :country, null: false
+      t.string :city, null: false
+      t.string :sport_type, null: false
+      t.string :teams_or_athletes, null: false
+      t.date :event_date, null: false
+      t.time :event_time, null: false
+      t.string :time_zone, null: false
       t.text :description
       t.references :narrator, null: false, foreign_key: true
-      t.integer :websocket_port
 
       t.timestamps
     end
+
+    add_index :events, :narrator_id
   end
 end

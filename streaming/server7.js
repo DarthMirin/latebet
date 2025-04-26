@@ -7,20 +7,20 @@ const https = require('https');
 const fs = require('fs');
 
 // Validate environment variables
-const DISCORD_TOKEN = process.env.SERVER3_BOT_TOKEN;
-const CHANNEL_ID = process.env.SERVER3_CHANNEL_ID;
-const PORT = process.env.SERVER3_PORT || 8003;
+const DISCORD_TOKEN = process.env.SERVER7_BOT_TOKEN;
+const CHANNEL_ID = process.env.SERVER7_CHANNEL_ID;
+const PORT = process.env.SERVER7_PORT || 8007;
 
 if (!DISCORD_TOKEN) {
-  console.error('Ошибка: SERVER3_BOT_TOKEN не указан в .env файле');
+  console.error('Ошибка: SERVER7_BOT_TOKEN не указан в .env файле');
   process.exit(1);
 }
 if (!CHANNEL_ID) {
-  console.error('Ошибка: SERVER3_CHANNEL_ID не указан в .env файле');
+  console.error('Ошибка: SERVER7_CHANNEL_ID не указан в .env файле');
   process.exit(1);
 }
-console.log('SERVER3_BOT_TOKEN:', DISCORD_TOKEN ? 'Загружен' : 'Не загружен');
-console.log('SERVER3_CHANNEL_ID:', CHANNEL_ID);
+console.log('SERVER7_BOT_TOKEN:', DISCORD_TOKEN ? 'Загружен' : 'Не загружен');
+console.log('SERVER7_CHANNEL_ID:', CHANNEL_ID);
 
 // HTTPS server options
 const options = {
@@ -35,10 +35,10 @@ const wsClients = new Set();
 
 wss.on('connection', (ws) => {
   wsClients.add(ws);
-  console.log(`Новый слушатель на event3. Всего: ${wsClients.size}`);
+  console.log(`Новый слушатель на event. Всего: ${wsClients.size}`);
   ws.on('close', () => {
     wsClients.delete(ws);
-    console.log(`Слушатель отключился от event3. Всего: ${wsClients.size}`);
+    console.log(`Слушатель отключился от event. Всего: ${wsClients.size}`);
   });
   ws.on('error', (error) => {
     console.error('WebSocket ошибка:', error.message);

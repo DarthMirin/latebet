@@ -1,85 +1,40 @@
 class ApplicationController < ActionController::Base
-  before_action :ensure_active_session
-  before_action :log_page_visit, if: :logged_in?
-
-  helper_method :current_user, :logged_in?
-
-  private
+  protect_from_forgery with: :exception
+  helper_method :current_user, :current_user_session
 
   def current_user
-    @current_user ||= current_user_session&.user
-  rescue StandardError => e
-    Rails.logger.error "Error loading user: #{e.message}"
-    nil
+    return @current_user if defined?(@current_user)
+    @current_user = current_user_session&.user
   end
 
   def current_user_session
-    return unless session[:session_token]
-    Rails.logger.debug "Looking for session with token: #{session[:session_token]}"
-    @current_user_session ||= UserSession.find_by(session_token: session[:session_token])
-  end
-
-  def logged_in?
-    current_user.present?
+    return @current_user_session if defined?(@current_user_session)
+    @current_user_session = UserSession.find_by(session_token: cookies.signed[:session_token])
   end
 
   def require_login
-    unless logged_in?
-      redirect_to new_session_path, alert: "Please log in."
-    end
+    redirect_to new_session_path, alert: "Please log in." unless current_user
+  end
+
+  def require_admin
+    redirect_to root_path, alert: "Access denied." unless current_user&.admin? || current_user&.main_admin?
   end
 
   def require_active_subscription
-    if current_user && !current_user.admin? && !current_user.subscription_active?
-      redirect_to root_path, alert: "Your subscription has expired."
-    end
+    redirect_to root_path, alert: "Active subscription required." unless current_user&.active_subscription?
   end
 
-  def ensure_active_session
-    if logged_in? && !current_user_session
-      session[:session_token] = nil
-      redirect_to root_path, alert: "Your session was terminated due to a new login."
-    end
-  end
+  after_action :log_page_visit
+
+  private
 
   def log_page_visit
-    return unless request.get? && !request.xhr?
-    return if current_user&.main_admin?
-
-    if session[:current_log_id]
-      previous_log = UserLog.find_by(id: session[:current_log_id])
-      previous_log&.update(time_spent: (Time.now - previous_log.created_at).to_i)
-    end
-
-    user_agent = request.user_agent&.downcase || "unknown"
-    os = case user_agent
-    when /windows/ then "Windows"
-    when /macintosh|mac os x/ then "MacOS"
-    when /linux/ then "Linux"
-    when /android/ then "Android"
-    when /iphone|ipad/ then "iOS"
-    else "Unknown"
-    end
-    browser = case user_agent
-    when /chrome/ then "Chrome"
-    when /firefox/ then "Firefox"
-    when /edg/ then "Edge"
-    when /opera/ then "Opera"
-    when /safari/ then "Safari" unless user_agent.include?("chrome")
-    else "Unknown"
-    end
-    os_browser = "#{os} / #{browser}"
-
-    begin
-      log = current_user.user_logs.create!(
-        login: current_user.login,
-        os: os_browser,
-        ip: request.remote_ip,
-        page_url: request.path
-      )
-      session[:current_log_id] = log.id
-    rescue StandardError => e
-      Rails.logger.error "Ошибка при создании лога: #{e.message}"
-    end
+    PageVisitLogger.log_visit(
+      user: current_user,
+      path: request.fullpath,
+      ip: request.remote_ip,
+      os: request.user_agent,
+      session_token: cookies.signed[:session_token]
+    )
   end
 end
